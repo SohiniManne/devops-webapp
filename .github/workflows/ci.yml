@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Checkout source code
         uses: actions/checkout@v4
 
@@ -42,10 +43,21 @@ jobs:
 
       - name: Generate build logs
         run: |
-          echo "================================="
+          echo "=============================="
           echo "CI/CD BUILD SUMMARY"
-          echo "================================="
+          echo "=============================="
           echo "Project: DevOps Automation WebApp"
           echo "Build Status: SUCCESS"
           echo "Files checked: index.html, style.css, script.js"
           echo "Deployment-ready build generated."
+
+      - name: Notify Slack
+        if: always()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          curl -X POST \
+            -H "Content-type: application/json" \
+            --data "{\"text\":\"DevOps CI Pipeline: ${JOB_STATUS} - Build completed for devops-webapp\"}" \
+            "$SLACK_WEBHOOK_URL"
